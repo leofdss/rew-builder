@@ -15,13 +15,17 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/rew-build
-COPY build-inputs.txt /opt/rew-build/build-inputs.txt
-RUN --mount=type=bind,source=inputs,target=/mnt/rew-inputs,ro \
-    set -eux; \
-    (cd /mnt/rew-inputs && sha256sum -c SHA256SUMS); \
-    install -m 0755 /mnt/rew-inputs/appimagetool /opt/rew-build/appimagetool; \
-    install -m 0644 /mnt/rew-inputs/appimage-runtime /opt/rew-build/appimage-runtime; \
-    sh /mnt/rew-inputs/rew-installer.sh -q -dir /opt/rew; \
+COPY build-inputs.txt fetch-build-input.sh /opt/rew-build/
+RUN set -eux; \
+    inputs=$(mktemp -d); \
+    trap 'rm -rf -- "$inputs"' EXIT; \
+    . ./fetch-build-input.sh; \
+    while read -r checksum filename url; do \
+        fetch_build_input "$checksum" "$url" "$inputs/$filename"; \
+    done < build-inputs.txt; \
+    install -m 0755 "$inputs/appimagetool" /opt/rew-build/appimagetool; \
+    install -m 0644 "$inputs/appimage-runtime" /opt/rew-build/appimage-runtime; \
+    sh "$inputs/rew-installer.sh" -q -dir /opt/rew; \
     test -x /opt/rew/roomeqwizard
 
 COPY Containerfile.appimage /opt/rew-build/Containerfile.appimage

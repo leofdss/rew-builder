@@ -10,7 +10,7 @@ output_dir=$project_dir/dist
 recipe=/opt/rew-build/Containerfile.appimage
 if ! cmp -s "$recipe" "$appimage_dir/Containerfile" ||
     ! cmp -s /opt/rew-build/build-inputs.txt "$project_dir/packaging/common/build-inputs.txt"; then
-    printf 'Build environment does not match this project. Run ./build-appimage.sh --rebuild-env.\n' >&2
+    printf 'Build environment does not match this project. Run ./build-appimage.sh.\n' >&2
     exit 1
 fi
 
@@ -99,4 +99,3 @@ ARCH=x86_64 VERSION=5.31.3 APPIMAGE_EXTRACT_AND_RUN=1 \
 chmod 0755 "$output"
 "$output" --appimage-version
 mv -f -- "$output" "$output_dir/$artifact"
-printf 'AppImage: %s/%s\n' "$output_dir" "$artifact"

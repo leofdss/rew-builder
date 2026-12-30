@@ -17,10 +17,18 @@ if [ "$(uname -m)" != x86_64 ]; then
     printf 'This Flatpak requires Linux x86_64.\n' >&2
     exit 1
 fi
-if ! command -v flatpak >/dev/null || ! command -v curl >/dev/null; then
-    printf 'The build requires Flatpak and curl.\n' >&2
+if ! command -v flatpak >/dev/null; then
+    printf 'The build requires Flatpak.\n' >&2
     exit 1
 fi
+
+work_dir=$(mktemp -d)
+output=
+trap 'rm -rf -- "$work_dir"; if [ -n "$output" ]; then rm -f -- "$output"; fi' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+export XDG_CACHE_HOME="$work_dir/cache"
+
 for ref in org.freedesktop.Sdk org.freedesktop.Platform; do
     if ! flatpak info "$ref//$runtime_version" >/dev/null 2>&1; then
         printf 'Install %s//%s from Flathub before building.\n' "$ref" "$runtime_version" >&2
@@ -29,21 +37,21 @@ for ref in org.freedesktop.Sdk org.freedesktop.Platform; do
 done
 
 mkdir -p "$output_dir"
-work_dir=$(mktemp -d)
 output=$(mktemp "$output_dir/.$artifact.XXXXXXXX")
-trap 'rm -rf -- "$work_dir"; rm -f -- "$output"' EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
 
 mkdir "$work_dir/inputs"
-cp "$flatpak_dir/"* "$work_dir/inputs/"
-. "$common_dir/fetch-build-input.sh"
-read -r checksum filename url < "$common_dir/build-inputs.txt"
-[ "$filename" = rew-installer.sh ] || { printf '%s\n' 'Missing REW installer input.' >&2; exit 1; }
-fetch_build_input "$checksum" "$url" "$work_dir/inputs/$filename"
+cp "$flatpak_dir/"* "$common_dir/build-inputs.txt" "$common_dir/fetch-build-input.sh" "$work_dir/inputs/"
 
 flatpak build-init --arch=x86_64 "$work_dir/build" "$app_id" \
     org.freedesktop.Sdk org.freedesktop.Platform "$runtime_version"
+flatpak build --share=network --bind-mount="/run/rew-build=$work_dir/inputs" "$work_dir/build" \
+    sh -ec '
+        cd /run/rew-build
+        . ./fetch-build-input.sh
+        read -r checksum filename url < build-inputs.txt
+        [ "$filename" = rew-installer.sh ] || { printf "%s\n" "Missing REW installer input." >&2; exit 1; }
+        fetch_build_input "$checksum" "$url" "$filename"
+    '
 flatpak build --bind-mount="/run/rew-build=$work_dir/inputs" "$work_dir/build" \
     sh /run/rew-build/install.sh "$app_id"
 flatpak build-finish --command=rew --share=ipc --socket=x11 --socket=pulseaudio \

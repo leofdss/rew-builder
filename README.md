@@ -11,20 +11,20 @@ cd rew-builder
 
 ## AppImage
 
-Requires [Dev Distrobox](https://github.com/leofdss/dev-distrobox) (`box`), Distrobox, Podman and curl. Use a checkout directory named `rew-builder` or `REW`, which match the entries in `distrobox.ini`.
+Requires rootless Podman. The build works from any checkout directory.
 
 ```sh
 ./build-appimage.sh
 ./dist/REW-5.31.3-x86_64.AppImage --check
 ```
 
-Run `./install.sh` to install a user copy of the AppImage, add the `rew` and `roomeqwizard` commands to Bash and Fish, and add **Room EQ Wizard (AppImage)** to the application menu. Use `./build-appimage.sh --rebuild-env` to replace the Dev Distrobox build container. On a host without working FUSE, run the binary with `--appimage-extract-and-run` or use the installed `rew` command.
+Run `./install.sh` to install a user copy of the AppImage, add the `rew` and `roomeqwizard` commands to Bash and Fish, and add **Room EQ Wizard (AppImage)** to the application menu. Use `./build-appimage.sh --rebuild-env` to rebuild the builder image without cached layers. On a host without working FUSE, run the binary with `--appimage-extract-and-run` or use the installed `rew` command.
 
-The build uses a Debian 12 image pinned by digest and a dated Debian package snapshot. The AppImage includes Java 8 and its UI and audio libraries. It uses the host's PipeWire/PulseAudio service when available and can also see ALSA devices directly. REW stores preferences under `~/.java/.userPrefs/room eq wizard/` and logs and temporary measurements under `~/REW/`.
+The build installs packages and fetches downloads inside a Debian 12 image pinned by digest and a dated Debian package snapshot. Packaging runs in a disposable Podman container with read-only recipes and a writable `dist/` mount. Podman keeps the builder image in its managed storage. The existing `distrobox.ini` also supports opening this image with [Dev Distrobox](https://github.com/leofdss/dev-distrobox) for development. The AppImage includes Java 8 and its UI and audio libraries. It uses the host's PipeWire/PulseAudio service when available and can also see ALSA devices directly. REW stores preferences under `~/.java/.userPrefs/room eq wizard/` and logs and temporary measurements under `~/REW/`.
 
 ## Flatpak
 
-Requires Flatpak, curl and the Freedesktop 26.08 SDK and runtime. If needed, add Flathub and install them for your user.
+Requires Flatpak and the Freedesktop 26.08 SDK and runtime. If needed, add Flathub and install them for your user.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -38,7 +38,11 @@ flatpak run io.github.leofdss.REWBuilder
 flatpak run io.github.leofdss.REWBuilder --check
 ```
 
+The SDK sandbox downloads and installs the REW files. The Flatpak CLI on the host creates and exports the bundle using a temporary build directory. The build writes the final bundle to `dist/` and removes its temporary directory.
+
 The installed Flatpak appears as **Room EQ Wizard** in the application menu. It uses the host's PipeWire/PulseAudio service for playback and capture, including USB audio devices. Pick the input and output in your system sound settings when using the default REW device. The sandbox grants read/write access to Documents and read-only access to Downloads, for saving measurements and importing calibration files. Its preferences and logs live under `~/.var/app/io.github.leofdss.REWBuilder/data/`.
+
+The build commands generate packages. Run `./install.sh` or `flatpak install` when you want to install one in your user session.
 
 Both `--check` commands briefly capture audio from the selected microphone and discard it, then play one second of silence.
 

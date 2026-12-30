@@ -11,7 +11,8 @@ This repository builds local Linux x86-64 packages for Room EQ Wizard from the o
 
 ## Builds and validation
 
-- Keep the AppImage build running through Dev Distrobox. Keep the Flatpak build running against the pinned Freedesktop SDK branch.
+- Run the AppImage packager in a disposable rootless Podman container with read-only recipes and a writable `dist/` mount. Keep the Flatpak download and installer in the pinned Freedesktop SDK sandbox.
+- Keep downloads and scratch files out of the user home. Keep package generation and user installation as separate commands.
 - When updating REW or the build tools, update the pinned URLs and SHA-256 checksums together.
 - After changing a recipe, rebuild that format and run its `--check` command. For launcher changes, also verify the exported desktop entry and its icon.
 - Keep REW packages for local use under the [upstream EULA](https://www.roomeqwizard.com/eula.html).
