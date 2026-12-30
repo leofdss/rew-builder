@@ -4,7 +4,7 @@ set -eu
 project_dir=$(dirname "$(readlink -f -- "$0")")
 appimage_dir=$project_dir/packaging/appimage
 common_dir=$project_dir/packaging/common
-builder=$(sed -n 's/^image=//p' "$project_dir/distrobox.ini")
+builder=localhost/rew-build:bookworm-20261229
 
 if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --rebuild-env ]; }; then
     printf 'Usage: %s [--rebuild-env]\n' "$0" >&2

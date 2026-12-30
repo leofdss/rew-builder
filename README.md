@@ -20,7 +20,7 @@ Requires rootless Podman. The build works from any checkout directory.
 
 Run `./install.sh` to install a user copy of the AppImage, add the `rew` and `roomeqwizard` commands to Bash and Fish, and add **Room EQ Wizard (AppImage)** to the application menu. Use `./build-appimage.sh --rebuild-env` to rebuild the builder image without cached layers. On a host without working FUSE, run the binary with `--appimage-extract-and-run` or use the installed `rew` command.
 
-The build installs packages and fetches downloads inside a Debian 12 image pinned by digest and a dated Debian package snapshot. Packaging runs in a disposable Podman container with read-only recipes and a writable `dist/` mount. Podman keeps the builder image in its managed storage. The existing `distrobox.ini` also supports opening this image with [Dev Distrobox](https://github.com/leofdss/dev-distrobox) for development. The AppImage includes Java 8 and its UI and audio libraries. It uses the host's PipeWire/PulseAudio service when available and can also see ALSA devices directly. REW stores preferences under `~/.java/.userPrefs/room eq wizard/` and logs and temporary measurements under `~/REW/`.
+The build installs packages and fetches downloads inside a Debian 12 image pinned by digest and a dated Debian package snapshot. Packaging runs in a disposable Podman container with read-only recipes and a writable `dist/` mount. Podman keeps the builder image in its managed storage. The AppImage includes Java 8 and its UI and audio libraries. It uses the host's PipeWire/PulseAudio service when available and can also see ALSA devices directly. REW stores preferences under `~/.java/.userPrefs/room eq wizard/` and logs and temporary measurements under `~/REW/`.
 
 ## Flatpak
 
@@ -45,6 +45,12 @@ The installed Flatpak appears as **Room EQ Wizard** in the application menu. It 
 The build commands generate packages. Run `./install.sh` or `flatpak install` when you want to install one in your user session.
 
 Both `--check` commands briefly capture audio from the selected microphone and discard it, then play one second of silence.
+
+## Optional development environment
+
+To open a development shell with [Dev Distrobox](https://github.com/leofdss/dev-distrobox), run `box` from a checkout named `rew-builder` or `REW`. The manifest uses the default Dev Distrobox image, `mcr.microsoft.com/devcontainers/base:ubuntu26.04`. If you already have a project container, `box rebuild` replaces it using the updated manifest.
+
+The AppImage build uses its own Debian image via Podman. The Flatpak build uses the Freedesktop SDK.
 
 ## Project layout
 
