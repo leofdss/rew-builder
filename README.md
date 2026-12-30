@@ -50,7 +50,16 @@ Both `--check` commands briefly capture audio from the selected microphone and d
 
 To open a development shell with [Dev Distrobox](https://github.com/leofdss/dev-distrobox), run `box` from a checkout named `rew-builder` or `REW`. The manifest uses the default Dev Distrobox image, `mcr.microsoft.com/devcontainers/base:ubuntu26.04`. If you already have a project container, `box rebuild` replaces it using the updated manifest.
 
-The AppImage build uses its own Debian image via Podman. The Flatpak build uses the Freedesktop SDK.
+The container exposes the host's Podman and Flatpak through `distrobox-host-exec`. Keep the checkout in your shared home directory and install the tools and Freedesktop runtimes on the host using the prerequisites above. [Distrobox documentation](https://distrobox.it/usage/distrobox-host-exec/)
+
+Run the same build commands from the host or from the development shell:
+
+```sh
+./build-appimage.sh
+./build-flatpak.sh
+```
+
+From Distrobox, the scripts run on the host so mounts and temporary directories are visible to the build tools. The AppImage still builds in its dedicated Debian container, and the Flatpak installer runs in the Freedesktop SDK sandbox. Both builds write to the checkout's `dist/` directory.
 
 ## Project layout
 

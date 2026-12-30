@@ -1,7 +1,13 @@
 #!/bin/sh
 set -eu
 
-project_dir=$(dirname "$(readlink -f -- "$0")")
+script_path=$(readlink -f -- "$0")
+if [ -n "${DISTROBOX_ENTER_PATH:-}" ] && [ -n "${CONTAINER_ID:-}" ]; then
+    # Keep temporary paths and tool storage in the same namespace as Podman and Flatpak.
+    exec distrobox-host-exec /usr/bin/env -u DISTROBOX_ENTER_PATH -u CONTAINER_ID "$script_path" "$@"
+fi
+
+project_dir=$(dirname "$script_path")
 appimage_dir=$project_dir/packaging/appimage
 common_dir=$project_dir/packaging/common
 builder=localhost/rew-build:bookworm-20261229
