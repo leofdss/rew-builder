@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+export INSTALL4J_JAVA_HOME_OVERRIDE=/app/opt/rew/jre
+
+if [ "${1:-}" = --check ]; then
+    pactl info >/dev/null
+    pactl list short sources
+    pactl list short sinks
+    bytes=$(timeout --signal=INT 1.2 parec --raw --format=s16le --rate=48000 \
+        --channels=1 --latency-msec=50 | wc -c)
+    test "$bytes" -ge 48000
+    printf 'Microphone capture OK\n'
+    head -c 192000 /dev/zero | timeout 8 pacat --playback --raw --format=s16le --rate=48000 --channels=2
+    printf 'Silent playback OK\n'
+    exit
+fi
+
+exec /app/opt/rew/roomeqwizard "-J-Duser.home=$XDG_DATA_HOME" "$@"

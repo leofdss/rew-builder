@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Room EQ Wizard
+Comment=Measure and analyse room acoustics
+Exec=rew
+Icon=io.github.leofdss.REWBuilder
+Type=Application
+Categories=AudioVideo;Audio;
+Terminal=false

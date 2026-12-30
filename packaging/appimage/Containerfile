@@ -1,0 +1,27 @@
+FROM docker.io/library/debian:bookworm-slim@sha256:89752e4ca018819124905ecbc6990f385c0e2aab3b7cf7ccb104d7ad3fc5ab5b
+
+# Keep the Debian package indexes fixed. APT verifies the signed snapshot metadata.
+RUN printf '%s\n' \
+        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261229T000000Z bookworm main' \
+        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261229T000000Z bookworm-security main' \
+        > /etc/apt/sources.list \
+    && rm /etc/apt/sources.list.d/debian.sources
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        alsa-utils ca-certificates curl file fontconfig fonts-dejavu-core libasound2-plugins \
+        libfontconfig1 libgtk-3-0 libusb-1.0-0 libxi6 libxrandr2 libxrender1 libxtst6 \
+        pulseaudio-utils squashfs-tools \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/rew-build
+COPY build-inputs.txt /opt/rew-build/build-inputs.txt
+RUN --mount=type=bind,source=inputs,target=/mnt/rew-inputs,ro \
+    set -eux; \
+    (cd /mnt/rew-inputs && sha256sum -c SHA256SUMS); \
+    install -m 0755 /mnt/rew-inputs/appimagetool /opt/rew-build/appimagetool; \
+    install -m 0644 /mnt/rew-inputs/appimage-runtime /opt/rew-build/appimage-runtime; \
+    sh /mnt/rew-inputs/rew-installer.sh -q -dir /opt/rew; \
+    test -x /opt/rew/roomeqwizard
+
+COPY Containerfile.appimage /opt/rew-build/Containerfile.appimage

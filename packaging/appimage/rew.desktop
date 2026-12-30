@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Room EQ Wizard
+Comment=Measure and analyse room acoustics
+Exec=AppRun
+Icon=rew
+Type=Application
+Categories=AudioVideo;Audio;
+Terminal=false
+StartupWMClass=install4j-roomeqwizard-RoomEQ_Wizard

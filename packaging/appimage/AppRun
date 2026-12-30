@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+appdir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
+export LD_LIBRARY_PATH="$appdir/usr/lib"
+export INSTALL4J_JAVA_HOME_OVERRIDE="$appdir/opt/rew/jre"
+export ALSA_CONFIG_DIR="$appdir/usr/share/alsa"
+export ALSA_PLUGIN_DIR="$appdir/usr/lib/alsa-lib"
+export ALSA_CONFIG_PATH="$ALSA_CONFIG_DIR/alsa.conf"
+export FONTCONFIG_SYSROOT="$appdir"
+export FONTCONFIG_FILE=/usr/share/rew-fonts.conf
+export FONTCONFIG_PATH=/usr/share/fontconfig
+
+case ${LC_ALL:-${LC_CTYPE:-${LANG:-C}}} in
+    C|POSIX) export LC_ALL=C.UTF-8 ;;
+esac
+
+# Use the host sound server when available. Reopening a stream uses its current
+# default device, including USB hardware added since this process started.
+if "$appdir/usr/bin/pactl" info >/dev/null 2>&1; then
+    export ALSA_CONFIG_PATH="$ALSA_CONFIG_DIR/alsa-pulse.conf"
+fi
+
+if [ "${1:-}" = --check ]; then
+    if [ "$ALSA_CONFIG_PATH" = "$ALSA_CONFIG_DIR/alsa-pulse.conf" ]; then
+        "$appdir/usr/bin/pactl" list short sources
+        "$appdir/usr/bin/pactl" list short sinks
+    fi
+    "$appdir/usr/bin/arecord" -l
+    "$appdir/usr/bin/aplay" -l
+    timeout 8 "$appdir/usr/bin/arecord" -q -D default -f S16_LE -r 48000 -c 1 -d 1 /dev/null
+    printf 'Microphone capture OK\n'
+    timeout 8 "$appdir/usr/bin/aplay" -q -D default -t raw -f S16_LE -r 48000 -c 2 -d 1 /dev/zero
+    printf 'Silent playback OK\n'
+    exit
+fi
+
+exec "$appdir/opt/rew/roomeqwizard" "$@"

@@ -1,0 +1,12 @@
+# Local packages and build outputs
+*.AppImage
+*.AppImage.*
+*.flatpak
+*.flatpak.*
+rew-installer.sh
+.flatpak-builder/
+/build/
+/dist/
+
+# Local AppImage extraction
+/squashfs-root/
